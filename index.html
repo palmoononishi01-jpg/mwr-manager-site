@@ -1,0 +1,374 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MWR組織管理 テスト版</title><meta name="robots" content="noindex,nofollow">
+<style>
+:root{--card:#1b2442;--pinkcard:#5a2a48;--mu2:#a9b6dc;--mu3:#7f8db8;--ln2:#5d6fa8;--onac:#06122b;--pinktx:#ffb3d4;--mapbg:radial-gradient(circle at 50% 0,#17214a,#0b1020 70%);--calh:#223056;--evr:#4a1f2c;--evrt:#ffb3c0;--evu:#1c3363;--evut:#a9c8ff;--evp:#5c4a10;--evpt:#ffe08a;--eva:#3a2a60;--evat:#d8c2ff;--bg:#0b1020;--p:#141b33;--p2:#1b2442;--ln:#2a3560;--tx:#e8ecf8;--mu:#8e9ac0;--ac:#6ea8ff;--ok:#4cd6a0;--ng:#ff6b81;--wn:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Noto Sans CJK JP",system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:10px 18px;background:var(--p);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5}
+h1{font-size:16px;margin:0}h1 small{color:var(--mu);font-weight:400;margin-left:8px}
+nav{display:flex;gap:4px}nav button,.btn{background:var(--p2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit}
+nav button.on,.btn.on{background:var(--ac);color:var(--onac);border-color:var(--ac);font-weight:700}
+main{padding:16px 18px}.hide{display:none!important}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}#kpi{display:flex;flex-wrap:wrap}#kpi .card{flex:none;display:flex;flex-direction:column;justify-content:space-between}
+.card{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:12px 14px}.card b{display:block;font-size:22px}.card span{color:var(--mu);font-size:12px}
+#t-gr{min-width:0;max-width:100%}#t-gr .panel,#t-gr .grid2>*{min-width:0}#gc1,#gt{overflow-x:auto;display:block}#gt{white-space:nowrap}.seg{display:inline-flex;gap:4px}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}#favs{align-items:stretch}#favs .btn{display:flex;align-items:center;justify-content:center;text-align:center}@media(max-width:700px){#favs .btn{padding:6px 2px;font-size:11px;flex:1 1 0;min-width:0;line-height:1.3}}@media(max-width:375px){#favs .btn{font-size:10px;padding:6px 1px}}
+select,input{background:var(--p2);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:5px 8px;font:inherit}
+#map{background:var(--mapbg);color:var(--tx);border:1px solid var(--ln);border-radius:12px;height:calc(100vh - 210px);min-height:420px;cursor:grab;touch-action:none}
+#map text{font-family:inherit;pointer-events:none}
+.legend{display:flex;gap:10px;flex-wrap:wrap;color:var(--mu);font-size:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+table{width:100%;border-collapse:collapse;background:var(--p);border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}th{background:var(--p2);color:var(--mu);font-weight:600;cursor:default}#ptb{overflow:visible}#ptb th{position:sticky;top:56px;z-index:2}
+td.r,th.r{text-align:right}.tag{padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid}
+.ok{color:var(--ok)}.ng{color:var(--ng)}.wn{color:var(--wn)}
+#side{position:fixed;right:0;top:0;bottom:0;width:340px;background:var(--p);border-left:1px solid var(--ln);padding:16px;overflow:auto;transform:translateX(100%);transition:.2s;z-index:9}
+#side.open{transform:none}#side h2{margin:0 0 4px;font-size:17px}#side dl{display:grid;grid-template-columns:110px 1fr;gap:4px 8px;margin:12px 0}#side dt{color:var(--mu)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}.panel{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:14px}.panel h3{margin:0 0 8px;font-size:14px}
+.note{color:var(--mu);font-size:12px}
+
+.kbr,.mbr{display:none}@media(max-width:760px){body{font-size:13px}.mbr{display:inline}.kbr{display:block;flex-basis:100%;height:0;margin-top:-10px}header{flex-wrap:wrap;gap:6px;padding:8px 10px}h1 small{display:block;margin:0}
+nav{width:100%;flex-wrap:wrap}nav button{flex:1 1 auto;white-space:nowrap;padding:7px 6px;font-size:12.5px}main{padding:10px}
+.cards{grid-template-columns:repeat(3,1fr);gap:6px}.card{padding:6px 8px}.card span{font-size:10px}.card b{font-size:16px}#ckpi .card b{font-size:13px}.bar input,.bar select{flex:1 1 100%;min-width:0}.bar .btn{flex:1}
+#map{height:calc(100vh - 300px);min-height:360px}section{overflow-x:auto}table{display:block;overflow-x:auto}#ptb th{position:static}
+#side{width:100%;top:auto;height:62vh;border-left:0;border-top:1px solid var(--ln);border-radius:16px 16px 0 0;transform:translateY(100%)}#side.open{transform:none}
+.grid2{grid-template-columns:1fr}.note{display:block}}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+#cal .h{background:var(--calh);text-align:center;padding:5px;color:var(--mu);font-weight:700}#cal .c{background:var(--p);min-height:110px;padding:4px;min-width:0}#cal .c.o{background:var(--bg);opacity:.6}#cal .c.t{outline:2px solid var(--ac);outline-offset:-2px}
+#cal .d{font-weight:700;margin-bottom:2px}#cal .d i{display:none;font-style:normal;color:var(--mu);font-weight:400}
+.ev{font-size:11px;border-radius:4px;padding:1px 5px;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.ev.r{background:var(--evr);color:var(--evrt)}.ev.u{background:var(--evu);color:var(--evut)}.ev.p{background:var(--evp);color:var(--evpt)}.ev.a{background:var(--eva);color:var(--evat)}.ev{display:flex;gap:6px;align-items:center}.ev .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.ev .k{opacity:.85}.ev.p.done{opacity:.55}.ev .s{background:#e04458;color:#fff;border-radius:3px;padding:0 5px;font-weight:700;font-size:10px}
+@media(max-width:760px){#cal{grid-template-columns:1fr}#cal .h{display:none}#cal .c{min-height:0}#cal .c.e,#cal .c.o{display:none}#cal .d i{display:inline;margin-left:6px}.ev{font-size:13px;padding:3px 8px}}
+.light{--card:#fff;--pinkcard:#ffe3ef;--mu2:#55628a;--mu3:#7a86a8;--ln2:#9aa8cf;--onac:#fff;--pinktx:#c2185b;--mapbg:linear-gradient(#fff,#eef2fb);--calh:#e3e9f6;--evr:#fde2e7;--evrt:#b3203a;--evu:#dbe9ff;--evut:#1a4fa0;--evp:#fff0b8;--evpt:#7a5800;--eva:#eadfff;--evat:#5b2fb0;--bg:#f3f5fa;--p:#fff;--p2:#eef1f8;--ln:#d3d9e8;--tx:#1b2440;--mu:#5f6b8a;--ac:#2f6fe0;--ok:#12a06c;--ng:#d6304a;--wn:#b87900}
+.lf{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:0 8px 8px 0;margin:6px 0;padding-left:8px}.lc{margin-left:14px;border-left:1px dashed var(--ln2);padding-left:10px}.lr{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13.5px}.lr .ln{flex:none;width:270px;min-width:0;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr .lk{width:330px;flex:none;white-space:nowrap}.lr .lk input{width:100%}.lr>span:last-child{width:84px;flex:none;text-align:right}.lr.ltop{padding:5px 0}.lr.ltop .ln{font-weight:700}.lchip{color:#10131c;border-radius:4px;padding:0 6px;font-size:12px}.ldot{width:7px;height:7px;border-radius:50%;background:var(--ln2);flex:none}#lnk{overflow-x:auto;min-width:0;max-width:780px}#lnk>*{min-width:640px}
+@media(max-width:760px){#lnk>*{min-width:0}.lr{flex-wrap:wrap;padding:7px 0;row-gap:4px}.lr .ln{width:100%;white-space:normal}.lr .lk{flex:1;width:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--mu2)}}
+</style></head><body>
+<header><h1>MWR組織管理 テスト版<small id="built"></small></h1>
+<nav id="nav"><button data-t="map" class="on">組織図</button><button data-t="cal">カレンダー</button><button data-t="pay">メンバー・支払い</button><button data-t="gr">分析</button><button data-t="lnk">紹介リンク</button><button data-t="com">コミッション</button><button data-t="set">設定</button></nav><a class="btn" id="glink" href="graph.html" hidden style="margin-left:auto;text-decoration:none">🕸 グラフ(テスト)</a><button class="btn" id="theme" style="margin-left:auto">☀ 白</button></header><script>if(location.port==='38300'&&!location.pathname.startsWith('/v/')){document.getElementById('glink').hidden=false;document.getElementById('theme').style.marginLeft='8px'}</script>
+<main>
+<div id="gbar"><div class="bar"><b>起点</b><select id="root"></select><button class="btn" id="star" title="お気に入り">☆</button><span class="note" id="gnote"></span><button class="btn" id="lk" style="margin-left:auto">🔗 閲覧リンク</button></div><div class="panel hide" id="links" style="margin:6px 0"></div><div class="bar" id="favs"></div></div>
+<section id="t-map"><div class="cards" id="kpi"></div>
+<div class="bar"><button class="btn on" data-s="enroll">エンロール</button><button class="btn" data-s="binary">バイナリ</button>
+<input id="q" placeholder="名前で検索"><button class="btn" id="fit">全体表示</button><button class="btn" id="tonly" title="エンロール図で、タイトル保有者だけを表示">タイトルのみ</button><span class="note">ドラッグで移動・ホイールで拡大縮小・クリックで詳細</span></div>
+<svg id="map" width="100%"></svg><div class="legend" id="legend" style="margin-top:8px"></div><div class="panel hide" id="unp" style="margin-top:12px;overflow-x:auto"></div></section>
+<section id="t-cal" class="hide"><div class="bar"><button class="btn" id="cprev">‹ 前月</button><b id="cttl" style="font-size:18px;min-width:120px;text-align:center"></b><button class="btn" id="cnext">次月 ›</button><button class="btn" id="ctoday">今月</button>
+<span class="legend"><span style="color:#ff6b81">■ 登録日</span><span style="color:#6ea8ff">■ 維持費更新日（30日ごと）</span><span class="wn">■ 配置期限</span><span style="color:#c9a4ff">■ 年間更新</span></span></div><div id="cal"></div><p class="note" id="cnote" style="line-height:1.8"></p></section>
+<section id="t-pay" class="hide"><div class="bar"><input id="pq" placeholder="名前・紹介者で検索"><label class="note"><input type="checkbox" id="pOnly"> 未払い・期限近いものだけ</label><span class="note" id="pnote"></span></div><table id="ptb"></table></section>
+<section id="t-lnk" class="hide"><div class="bar"><input id="lq" placeholder="名前・サイト名で検索"><button class="btn" id="lall">表示中をまとめてコピー</button><span class="note" id="lnote"></span></div><div id="lnk"></div></section>
+<section id="t-gr" class="hide"><div class="bar"><span class="seg" id="gu"><button class="btn" data-u="d">日</button><button class="btn on" data-u="w">週</button><button class="btn" data-u="m">月</button></span><span class="note" id="gn"></span></div><div class="cards" id="gk"></div><div class="panel"><h3 id="gh1"></h3><div id="gc1"></div><p class="note"><span style="color:#4da3ff">■</span> 男性　<span style="color:#ff7eb6">■</span> 女性　<span style="color:#b08cff">■</span> 法人　<span style="color:#8a93a8">■</span> 不明</p></div><div class="grid2"><div class="panel"><h3>プラン別の新規（積み上げ）</h3><div id="gc4"></div></div><div class="panel"><h3>タイトル別人数</h3><div id="gc2"></div></div></div><div class="grid2"><div class="panel"><h3>紹介者ランキング（直紹介数・上位10）</h3><div id="gc5"></div></div><div class="panel"><h3>状態・配置</h3><div id="gc3"></div></div></div><div class="grid2"><div class="panel"><h3>男女（名前からの推定）</h3><div id="ga1"></div><p class="note">名前の読みから推定。男女どちらとも取れる名前・外国名は「不明」。下の表で直せます。</p></div></div><div class="panel" id="gin"><h3>性別の修正（このPCの管理画面のみ）</h3><p class="note">性別は名前から自動判定します。違うときだけ選び直してください。入力すると上のグラフに反映されます。閲覧リンク（シャイニング用・FIT用）へは「更新」を押すと反映されます（1〜2分）。</p><div class="bar"><button class="btn" id="gpub">⟳ 更新（閲覧リンクに反映）</button><span class="note" id="gpubm"></span></div><div style="max-height:360px;overflow:auto"><table id="gat"></table></div></div><div class="panel"><h3>期間ごとの一覧</h3><table id="gt"></table></div></section>
+<section id="t-com" class="hide"><div class="bar"><label>アカウント <select id="cacc"></select></label></div><div class="cards" id="ckpi"></div><div class="grid2">
+<div class="panel"><h3>見込み（公式プラン概算）</h3><table id="est"></table><p class="note">紹介料＝直紹介の人数×(Elite $40/Turbo $80)。条件維持日額は自分のタイトル×設定タブの日額。ファーストスタート・ブースト・ビルダー・バイナリ報酬は条件が複雑なため未算入（実績に記録）。</p></div>
+<div class="panel"><h3>実績（受取り記録）</h3><div class="bar"><input type="date" id="cd"><select id="ct"><option>紹介料</option><option>ファーストスタート</option><option>ブースト</option><option>ビルダー</option><option>デュアルチーム</option><option>カー</option><option>ランク</option><option>条件維持</option><option>その他</option></select><input id="cm" type="number" step="0.01" placeholder="USD" style="width:90px"><input id="cn" placeholder="メモ"><button class="btn" id="cadd">追加</button></div><table id="ctb"></table></div></div></section>
+<section id="t-set" class="hide"><div class="grid2"><div class="panel"><h3>月会費（USD・手入力）</h3><div class="bar"><label>Elite <input id="feeE" type="number" style="width:80px"></label><label>Turbo <input id="feeT" type="number" style="width:80px"></label></div><p class="note">会費の正確な額はシートに無いため手入力です（未入力は支払い表で金額非表示）。</p>
+<h3>条件維持日額（USD/日）</h3><div class="bar" id="daily"></div><h3>為替</h3><label>1USD = <input id="fx" type="number" style="width:70px"> 円</label></div>
+<div class="panel"><h3>バックアップ</h3><div class="bar"><button class="btn" id="exp">書き出し(JSON)</button><label class="btn">読み込み<input type="file" id="imp" class="hide" accept=".json"></label></div>
+<p class="note">支払い・実績・設定はこのブラウザに保存（localStorage）。データ更新は build_data.py 実行→data.js 再生成。</p></div></div></section>
+</main><aside id="side"></aside>
+<script type="text/plain" id="app">
+const D=DATA,M=Object.fromEntries(D.members.map(m=>[m.name,m])),ME=D.me;
+const TCD={'未達':'#6f7b99','シルバー':'#4da3ff','ゴールド':'#ffc93c','プラチナ':'#2fe0c8','チタン':'#c27cff'},TCL={'未達':'#8a94b0','シルバー':'#2f7fe0','ゴールド':'#d99200','プラチナ':'#0aa893','チタン':'#9b4dff'};
+const TC={...TCD};let LIGHT=false;
+const tc=m=>TC[m.title]||TC['未達'];
+const KEY=D.viewer?'mwr-v-'+location.pathname:'mwr-manager-v1';let S=JSON.parse(localStorage.getItem(KEY)||'null')||{paid:{},fee:{Elite:'',Turbo:''},daily:{'シルバー':4,'ゴールド':10,'プラチナ':15,'チタン':''},fx:160,ledger:[]};
+S.fav=S.fav||[];const applyTheme=()=>{LIGHT=S.theme=='light';document.documentElement.classList.toggle('light',LIGHT);Object.assign(TC,LIGHT?TCL:TCD);$('#theme').textContent=LIGHT?'🌙 黒':'☀ 白'};const SRV=location.protocol.startsWith('http')&&!D.viewer;
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));if(SRV)fetch('/state.json',{method:'POST',body:JSON.stringify(S)}).catch(()=>{})};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// かな検索: ひらがな/カタカナをローマ字にして、表記ゆれ(shi/si, tsu/tu, ou/oo/o など)を吸収して名前と照合。姓名の順が逆でも一致
+const K1={あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'si',す:'su',せ:'se',そ:'so',た:'ta',ち:'ti',つ:'tu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'hu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',を:'o',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'zi',ず:'zu',ぜ:'ze',ぞ:'zo',だ:'da',ぢ:'zi',づ:'zu',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po',ぁ:'a',ぃ:'i',ぅ:'u',ぇ:'e',ぉ:'o',ゔ:'bu'};
+const kana2r=q=>{q=q.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));let o='';for(let i=0;i<q.length;i++){const c=q[i],y={ゃ:'ya',ゅ:'yu',ょ:'yo'}[q[i+1]];if(y&&K1[c]&&K1[c].endsWith('i')){o+=K1[c].slice(0,-1)+y;i++;continue}if(c=='っ'||c=='ー')continue;o+=K1[c]??c}return o};
+const rn=t=>t.toLowerCase().replace(/[^a-z]/g,'').replace(/tsu/g,'tu').replace(/sh/g,'sy').replace(/ch/g,'ty').replace(/ci/g,'ti').replace(/j/g,'zy').replace(/([stz])yi/g,'$1i').replace(/fu/g,'hu').replace(/dzu/g,'zu').replace(/m(?=[bpm])/g,'n').replace(/o[ou]/g,'o').replace(/oh(?![aiueoy])/g,'o').replace(/(.)\1+/g,'$1');
+const khit=(name,q)=>{if(!name||!/[ぁ-ゖァ-ヶ]/.test(q))return false;const k=rn(kana2r(q));const w=name.split(' ');return !!k&&(w.some(x=>rn(x).includes(k))||rn(name).startsWith(k)||rn(w.slice().reverse().join('')).startsWith(k))};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=new Date(new Date().toDateString());setInterval(()=>{if(new Date().toDateString()!=today.toDateString())location.reload()},60000);  // 開きっぱなしで日付が変わったら自動で読み直す
+$('#built').textContent='データ '+D.tag+'（'+D.built+'）';
+// ---- tree
+const kids=(s)=>{const k={};D.members.forEach(m=>{const p=s=='enroll'?m.sponsor:m.binParent;if(p&&M[p])(k[p]??=[]).push(m)});return k};
+const KIDS={enroll:kids('enroll'),binary:kids('binary')};
+const sub=(n,s,set=new Set())=>{set.add(n);(KIDS[s][n]||[]).forEach(c=>sub(c.name,s,set));return set};
+const counted=m=>(m.plan=='Elite'||m.plan=='Turbo')&&!/cancel/i.test(m.status);
+const cnt=(n,s)=>{let c=0;if(!M[n])return 0;sub(n,s).forEach(x=>{if(counted(M[x]))c++});return c};
+const LIFE={Silver:'シルバー',Gold:'ゴールド',Platinum:'プラチナ',Titanium:'チタン'};
+const ttl=m=>mode=='binary'?(LIFE[m.life]||'未達'):(m.title||'未達');
+const tcol=m=>TC[ttl(m)]||TC['未達'];
+const ANCH=D.anchors||[],AN=ANCH.map(a=>a.name);
+// 未配置: 登録順(期限順)に番号。紹介者の所属グループを辿る
+const UNP=D.members.filter(m=>m.unplaced).sort((a,b)=>a.unplaced.localeCompare(b.unplaced)||a.join.localeCompare(b.join));
+const UNO=Object.fromEntries(UNP.map((m,i)=>[m.name,i+1]));
+const circ=n=>n<=20?String.fromCharCode(0x2460+n-1):'('+n+')';
+function grpOf(n){let g=null,seen=0;while(n&&M[n]&&seen++<99){const m=M[n];if(!m.binParent){n=m.sponsor;continue}  // 未配置・本体未接続の配置済みは紹介者をたどる(PDFと同じ判定)
+  const p=m.binParent;if(!p||!M[p])return null;const pi=AN.indexOf(p);if(pi>=0)return{a:ANCH[pi],side:m.binSide};n=p}return null}
+const GCOL={'エムズLEFT':'#e0a800','エムズRIGHT':'#ff8a3d','キョウLEFT':'#14b8a6','キョウRIGHT':'#2f8fe0'};
+const gKey=g=>g.a.label+g.side,gName=g=>g.a.label+(g.side=='LEFT'?'左':'右')+' '+g.a.letters[g.side=='LEFT'?0:1];
+// バイナリ: 左右の子を輪郭(各階層の左端/右端)で比較し、同じ階層で最低W離す。片側だけの子は斜め下に置く
+function binLayout(n){const W=WX,ch=KIDS.binary[n]||[],L=ch.find(c=>c.binSide=='LEFT'),R=ch.find(c=>c.binSide=='RIGHT'),res={p:{[n]:[0,0]},lo:[0],hi:[0]};
+ const A=L&&binLayout(L.name),B=R&&binLayout(R.name);
+ if(AN.includes(n))for(const sb of[A,B])if(sb){const lo=Math.min(...sb.lo)-22,hi=Math.max(...sb.hi)+22;sb.lo=sb.lo.map(()=>lo);sb.hi=sb.hi.map(()=>hi)}  // グループ枠は四角なので、枠ごと(余白込み)で他と離す
+ const put=(sb,dx)=>{for(const k in sb.p)res.p[k]=[sb.p[k][0]+dx,sb.p[k][1]+1];sb.lo.forEach((v,i)=>{res.lo[i+1]=Math.min(res.lo[i+1]??1e9,v+dx)});sb.hi.forEach((v,i)=>{res.hi[i+1]=Math.max(res.hi[i+1]??-1e9,v+dx)})};
+ if(A&&B){let d=W;for(let i=0;i<Math.min(A.hi.length,B.lo.length);i++)d=Math.max(d,A.hi[i]-B.lo[i]+W);put(A,-d/2);put(B,d/2)}
+ else if(A)put(A,-W*.6);else if(B)put(B,W*.6);
+ return res}
+function layout(root,s){const pos={},W=WX,H=s=='binary'?132:128;let x=0;
+ if(s=='binary'){pos[root]={x:0,y:0};const ch=KIDS.binary[root]||[];
+  for(const side of ['LEFT','RIGHT']){const c=ch.find(k=>k.binSide==side);if(!c)continue;const r=binLayout(c.name),xs=Object.values(r.p).map(v=>v[0]),sh=side=='LEFT'?-W*.7-Math.max(...xs):W*.7-Math.min(...xs);
+   for(const k in r.p)pos[k]={x:r.p[k][0]+sh,y:(r.p[k][1]+1)*H}}
+  return pos}
+ const lvl={};const L=n=>lvl[n]??=((ttl(M[n])!='未達'?1:0)+Math.max(0,...(KIDS[s][n]||[]).map(c=>L(c.name))));
+ const PAD=n=>16*L(n);
+ const go=(n,d)=>{const ch=KIDS[s][n]||[];let xs=[];const t=ttl(M[n])!='未達'&&ch.length;if(t)x+=PAD(n);
+  if(!ch.length){pos[n]={x,y:d*H};x+=W;return}
+  ch.forEach(c=>{go(c.name,d+1);xs.push(pos[c.name].x)});pos[n]={x:(xs[0]+xs[xs.length-1])/2,y:d*H};if(t)x+=PAD(n)};
+ go(root,0);return pos}
+let mode='enroll',vb={x:0,y:0,w:1200,h:700},hl='';
+const NR=true,BW=NR?96:132,WX=NR?112:150,ND=NR?12:0;  // 名前を2行にして横幅を詰める(PC・携帯共通)
+const nm2=n=>{const w=n.split(' ');if(!NR||w.length<2)return[n,''];let b=1,best=1e9;for(let i=1;i<w.length;i++){const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(d<best){best=d;b=i}}return[w.slice(0,b).join(' '),w.slice(b).join(' ')]};
+const score=(n,cap)=>(KIDS.enroll[n]||[]).reduce((a,c)=>a+Math.min(cap,cnt(c.name,'enroll')),0);
+function nextTitle(n){const t=M[n].title,side=sd=>cnt((KIDS.binary[n]||[]).find(k=>k.binSide==sd)?.name||'-','binary'),r=v=>v>0?`あと${v}人`:'条件達成(要確認)';
+ if(t=='シルバー')return 'ゴールドまで '+r(12-score(n,6));if(t=='ゴールド')return 'プラチナまで '+r(30-score(n,15));
+ if(t=='プラチナ'){const l=30-side('LEFT'),rr=30-side('RIGHT');return 'チタンまで '+(l>0||rr>0?`左あと${Math.max(l,0)}・右あと${Math.max(rr,0)}人`:'条件達成(要確認)')}return ''}
+const tw=(t,f)=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?f:f*.6),0);
+function frame(own,pos,n,pad,col,label,top=0,right='',fs=11.5,small='',ext=0,box=null){let xs=[...own].map(k=>pos[k].x),ys=[...own].map(k=>pos[k].y),cx=pos[n].x,
+ x0=Math.min(...xs)-BW/2-pad,x1=Math.max(...xs)+BW/2+pad,y0=pos[n].y,y1=Math.max(...ys)+32+pad*.6+ext,H=fs*1.6,lw=label?tw(label,fs)+tw(small,11.5)+18:0,rw=right.length*13+8;
+ if(box){x0=box.x0;x1=box.x1;y0=box.y0}
+ // 枠は起点カード(リーダー)の縦中央から開始。見出しは枠の上辺の外側。リーダーカードと重なるときは右へずらす
+ let lx=x0+8;if(lx+lw>cx-BW/2-6&&lx<cx+BW/2+6)lx=cx+BW/2+6;
+ let rx=x1-10-rw,ry=y0-24;if(rx<lx+lw+8||(rx<cx+BW/2+6&&x1-10>cx-BW/2-6))ry=y0+36
+ const rect=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="10" fill="${col}" fill-opacity=".07" stroke="${col}" stroke-opacity=".6" stroke-width="1.5"/>`;
+ return rect+(label?`<rect x="${lx}" y="${y0-6-H}" width="${lw}" height="${H}" rx="${H/2}" fill="${col}" fill-opacity=".25"/><text x="${lx+9}" y="${y0-6-H*.28}" fill="currentColor" font-size="${fs}" font-weight="800">${esc(label)}<tspan font-size="11.5" font-weight="700"> ${esc(small)}</tspan></text>`:'')+(right?`<text x="${x1-10}" y="${ry+10}" text-anchor="end" fill="${col}" font-size="12" font-weight="800">${esc(right)}</text>`:'')}
+// 未配置・本体未接続の人は紹介者をたどり、最初にバイナリ本体へつながっている人を返す
+function placedAnc(n){let g=0;while(n&&M[n]&&g++<99){if(M[n].binParent)return n;n=M[n].sponsor}return null}
+// 枠の内側の下に未配置カードを並べ、枠をそのぶん伸ばす(2026-12-09 マスター指示)
+// side を渡すと起点の左右枠: 見出しなし・先頭カードの上から囲む・中央線(x=0)を越えない
+function sideBox(st,pos,top,col,label,small,L,title,side=null){const xs=[...st].map(k=>pos[k].x),ys=[...st].map(k=>pos[k].y),cw=124,chh=44,gp=6;
+ let x0=Math.min(...xs)-BW/2-22,x1=Math.max(...xs)+BW/2+22;const yb=Math.max(...ys)+32+22*.6;
+ if(side=='LEFT')x1=Math.min(x1,-8);if(side=='RIGHT')x0=Math.max(x0,8);
+ if(L.length&&x1-x0<cw+24){if(side=='LEFT')x0=x1-cw-24;else x1=x0+cw+24}
+ const cols=Math.max(1,Math.floor((x1-x0-24+gp)/(cw+gp))),rows=Math.ceil(L.length/cols),ext=L.length?34+rows*(chh+gp)+10:0;
+ let h=frame(st,pos,top,22,col,side?'':label,0,'',34.5,small,ext,{x0,x1,y0:side?pos[top].y-(66+ND)/2-12:pos[top].y});
+ if(L.length){h+=`<rect x="${x0+8}" y="${yb+4}" width="${x1-x0-16}" height="${ext-10}" rx="8" fill="${col}" fill-opacity=".10" stroke="${col}" stroke-opacity=".7" stroke-dasharray="5 4"/><text x="${x0+16}" y="${yb+24}" fill="${col}" font-size="13" font-weight="800">${esc(title)}の未配置 ${L.length}人</text>`;
+  L.forEach((x,i)=>{const cx=x0+12+(i%cols)*(cw+gp),cy=yb+32+Math.floor(i/cols)*(chh+gp),days=Math.round((new Date(x.unplaced+'T00:00:00')-today)/864e5),red=days<=5,nm=circ(UNO[x.name])+' '+x.name;
+   h+=`<g data-n="${esc(x.name)}" style="cursor:pointer" transform="translate(${cx} ${cy})"><rect width="${cw}" height="${chh}" rx="7" style="fill:var(--card)" stroke="${red?'#ff4d6d':col}" stroke-width="${red?2.5:1.3}"/><text x="7" y="17" fill="currentColor" font-size="11" font-weight="700">${esc(nm.length>19?nm.slice(0,18)+'…':nm)}</text><text x="7" y="34" fill="${red?'#ff4d6d':'var(--mu2)'}" font-size="10" font-weight="${red?800:400}">期限 ${x.unplaced.slice(5).replace('-','/')}（${days}日）</text></g>`});
+  BOT=Math.max(BOT,yb+ext)}
+ return h}
+function draw(){BOT=0;const root=$('#root').value,pos=layout(root,mode),svg=$('#map'),own=sub(root,mode);let h='',fr=[];
+ if(mode=='enroll'){const lv={};const L=n=>lv[n]??=((ttl(M[n])!='未達'?1:0)+Math.max(0,...(KIDS.enroll[n]||[]).map(c=>L(c.name))));
+  own.forEach(n=>{if(n!=root&&ttl(M[n])!='未達'&&(KIDS.enroll[n]||[]).length){const m=M[n];fr.push([L(n),frame(sub(n,'enroll'),pos,n,16*L(n),tcol(m),'',0,nextTitle(n))])}});
+  fr.sort((a,b)=>b[0]-a[0]);h+=fr.map(f=>f[1]).join('')}
+ else{const un={};UNP.forEach(u=>{const g=grpOf(u.name);if(g)un[gKey(g)]=(un[gKey(g)]||0)+1});
+  const sc=scope();own.forEach(n=>{const i=AN.indexOf(n);if(i<0)return;['LEFT','RIGHT'].forEach(sd=>{const c=(KIDS.binary[n]||[]).find(k=>k.binSide==sd);if(!c)return;const g={a:ANCH[i],side:sd},u=un[gKey(g)]||0;
+   h+=sideBox(sub(c.name,'binary'),pos,c.name,GCOL[gKey(g)],`${gName(g)}　${cnt(c.name,'binary')+u}人`,`（未配置${u}人）`,UNP.filter(x=>{const q=grpOf(x.name);return sc.has(x.name)&&q&&gKey(q)==gKey(g)}),gName(g))})});
+  // 起点の下にA〜Dの枠が無いときは、起点の左右それぞれを枠にして未配置を出す(2026-12-09 マスター指示)
+  if(!AN.some(a=>own.has(a)))['LEFT','RIGHT'].forEach(sd=>{const c=(KIDS.binary[root]||[]).find(k=>k.binSide==sd);if(!c)return;const st=sub(c.name,'binary'),L=UNP.filter(x=>st.has(placedAnc(x.name))),jp=sd=='LEFT'?'左':'右';
+   h+=sideBox(st,pos,c.name,sd=='LEFT'?'#5aa0ff':'#ff9a5a',`${jp}　${cnt(c.name,'binary')+L.length}人`,`（未配置${L.length}人）`,L,jp,sd)})}
+ own.forEach(n=>(KIDS[mode][n]||[]).forEach(c=>{if(!pos[c.name]||!pos[n])return;const a=pos[n],b=pos[c.name],bh=(mode=='binary'?33:29)+ND/2;
+  const col=mode=='binary'?(c.binSide=='LEFT'?'#5aa0ff':'#ff9a5a'):'var(--ln2)',my=a.y+(b.y-a.y)*.55;
+  h+=`<path d="${mode=='binary'?`M${a.x} ${a.y+bh}L${b.x} ${b.y-bh}`:`M${a.x} ${a.y+bh}V${my}H${b.x}V${b.y-bh}`}" style="stroke:${col}" fill="none" stroke-width="1.8" opacity=".9"/>`}));
+ const sp={};UNP.forEach(u=>{(sp[u.sponsor]??=[]).push(UNO[u.name])});
+ own.forEach(n=>{const m=M[n],p=pos[n];if(!p)return;const hit=hl&&(n.toLowerCase().includes(hl)||khit(n,hl)),bin=mode=='binary',H=(bin?66:58)+ND,c=tcol(m),out=!counted(m)&&n!=ME,pink=bin&&sp[n];
+  const nm=esc(n.length>28?n.slice(0,27)+'…':n);
+  h+=`<g data-n="${esc(n)}" style="cursor:pointer" opacity="${out?.55:1}" transform="translate(${p.x-BW/2} ${p.y-H/2})"><rect width="${BW}" height="${H}" rx="9" style="fill:${pink?'var(--pinkcard)':'var(--card)'}" stroke="${hit?(LIGHT?'#000':'#fff'):pink?'#ff9ec4':c}" stroke-width="${hit?3:2}"/>
+  <rect width="${BW}" height="${H}" rx="9" fill="${c}" fill-opacity="${ttl(m)=='未達'?0:.2}"/><rect width="${ttl(m)=='未達'?3:9}" height="${H}" rx="3" fill="${c}"/>
+  <text x="16" y="15" fill="${c}" font-size="11.5" font-weight="800">${out?(m.plan=='Guest'?'Guest':'解約'):ttl(m)}${bin&&m.life&&!LIFE[m.life]&&0?'':''}</text>
+  <text x="16" y="31" class="nm" fill="currentColor" font-size="12" font-weight="700">${esc(nm2(n)[0].slice(0,28))}</text>${NR?`<text x="16" y="43" class="nm" fill="currentColor" font-size="12" font-weight="700">${esc(nm2(n)[1].slice(0,28))}</text>`:''}
+  ${bin?`<text x="16" y="${46+ND}" style="fill:var(--mu2)" font-size="10.5">L ${cnt((KIDS.binary[n]||[]).find(k=>k.binSide=='LEFT')?.name||'-','binary')}人 / R ${cnt((KIDS.binary[n]||[]).find(k=>k.binSide=='RIGHT')?.name||'-','binary')}人</text><text x="16" y="${59+ND}" style="fill:var(--mu3)" font-size="10">L ${m.left}pt / R ${m.right}pt</text>`:`<text x="16" y="${47+ND}" style="fill:var(--mu2)" font-size="10.5">本人含む ${cnt(n,'enroll')}人</text>`}
+  ${bin&&sp[n]?`<text x="${BW-6}" y="15" text-anchor="end" style="fill:var(--pinktx)" font-size="12" font-weight="700">${sp[n].map(circ).join('')}</text>`:''}
+  ${bin&&m.unplaced?`<circle cx="${BW-8}" cy="${H-8}" r="4" fill="#ffc857"/>`:''}${out?`<line x1="4" y1="${H-4}" x2="${BW-4}" y2="4" stroke="#ff6b81" stroke-width="1.5"/>`:''}</g>`});
+ if(mode=='binary'){const ys=Math.max(BOT+10,...Object.values(pos).map(p=>p.y+50)),side=sd=>{const c=(KIDS.binary[root]||[]).find(k=>k.binSide==sd);if(!c)return[0,0];const st=sub(c.name,'binary');let u=0;UNP.forEach(x=>{let n=x.name,g=0;while(n&&M[n]&&g++<99){if(M[n].binParent&&!(M[n].unplaced)){if(st.has(n))u++;break}n=M[n].sponsor}});return[cnt(c.name,'binary')+u,u]},[lt,lu]=side('LEFT'),[rt,ru]=side('RIGHT');
+  h=`<line x1="0" y1="34" x2="0" y2="${ys}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="6 5" stroke-width="1.5"/><text x="-70" y="-48" fill="#5aa0ff" font-size="34" font-weight="800" text-anchor="end">◀ 左 ${lt}人<tspan font-size="12" font-weight="700"> （未配置${lu}人）</tspan></text><text x="70" y="-48" fill="#ff9a5a" font-size="34" font-weight="800">右 ${rt}人 ▶<tspan font-size="12" font-weight="700"> （未配置${ru}人）</tspan></text>`+h}
+ svg.innerHTML=h;svg.querySelectorAll('text.nm').forEach(t=>{const w=t.getComputedTextLength();if(w>BW-24){t.setAttribute('textLength',BW-24);t.setAttribute('lengthAdjust','spacingAndGlyphs')}});fit(pos);
+ $('#legend').innerHTML=Object.entries(TC).map(([k,c])=>`<span><i style="background:${c}"></i>${k}</span>`).join('')+(mode=='binary'?'<span style="color:#5aa0ff">━ 左</span><span style="color:#ff9a5a">━ 右</span><span class="wn">● 未配置</span><span style="color:#ffb3d4">■ 未配置の紹介者(配置権限あり)</span><span>色＝生涯最高タイトル</span>':'<span>色＝現在タイトル／枠＝タイトルチーム</span>')+`<span>表示 ${own.size} 人（Elite/Turbo ${cnt(root,mode)}人）</span>`;
+ unp()}
+function unp(){const el=$('#unp');el.classList.toggle('hide',mode!='binary');if(mode!='binary')return;
+ el.innerHTML=`<h3>未配置 ${UNP.filter(u=>scope().has(u.name)).length}名（Elite / Turbo）</h3><p class="note">締め日＝登録日＋30日。紹介者が未配置の場合は紹介者の番号を併記。</p><table><tr><th>番号</th><th>名前</th><th>紹介者</th><th>グループ</th><th class="r">のこり</th><th>最終日</th></tr>`+UNP.filter(u=>scope().has(u.name)).map(u=>{const g=grpOf(u.name),days=Math.round((new Date(u.unplaced+'T00:00:00')-today)/864e5),sp=M[u.sponsor];
+  return `<tr><td>${circ(UNO[u.name])}</td><td><a href="#" data-n="${esc(u.name)}" style="color:var(--ac)">${esc(u.name)}</a></td><td>${esc(u.sponsor)}${UNO[u.sponsor]?' '+circ(UNO[u.sponsor]):''}</td><td>${g?`<span style="color:${GCOL[gKey(g)]}">${esc(gName(g))}</span>`:'—'}</td><td class="r ${days<=7?'ng':''}">${days}日</td><td>${u.unplaced.slice(5).replace('-','/')}</td></tr>`}).join('')+'</table>'}
+let FULL=false,BOT=0;function fit(pos){const v=Object.values(pos),mx=Math.min(...v.map(p=>p.x))-230,Mx=Math.max(...v.map(p=>p.x))+230,my=-140,My=Math.max(BOT,...v.map(p=>p.y))+100;vb={x:mx,y:my,w:Mx-mx,h:My-my};if(innerWidth<760&&!FULL){const r=$('#map').getBoundingClientRect(),w=Math.min(vb.w,620),h=w*r.height/r.width,rt=pos[$('#root').value];vb={x:rt.x-w/2,y:-60,w,h}}ap()}
+const ap=()=>{const s=$('#map'),r=s.getBoundingClientRect(),k=Math.max(vb.w/r.width,vb.h/r.height);s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)};
+(()=>{const s=$('#map');let d=null;const ps=new Map();let pd=0;
+ s.onpointerdown=e=>{ps.set(e.pointerId,e);if(ps.size==2){const[a,b]=[...ps.values()];pd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}d={x:e.clientX,y:e.clientY,moved:0};s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(ps.has(e.pointerId))ps.set(e.pointerId,e);if(ps.size==2){const[a,b]=[...ps.values()],n=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),f=pd/n,r=s.getBoundingClientRect(),cx=(a.clientX+b.clientX)/2,cy=(a.clientY+b.clientY)/2,mx=vb.x+(cx-r.left)/r.width*vb.w,my=vb.y+(cy-r.top)/r.height*vb.h;vb={x:mx-(mx-vb.x)*f,y:my-(my-vb.y)*f,w:vb.w*f,h:vb.h*f};pd=n;if(d)d.moved=99;ap();return}if(!d)return;const r=s.getBoundingClientRect(),k=vb.w/r.width,dx=e.clientX-d.x,dy=e.clientY-d.y;d.moved+=Math.abs(dx)+Math.abs(dy);vb.x-=dx*k;vb.y-=dy*k;d.x=e.clientX;d.y=e.clientY;ap()};
+ s.onpointerup=s.onpointercancel=e=>{ps.delete(e.pointerId);if(ps.size){return}if(d&&d.moved<5){const g=e.target.closest?.('g[data-n]')||document.elementFromPoint(e.clientX,e.clientY)?.closest('g[data-n]');if(g)show(g.dataset.n)}d=null};
+ s.onwheel=e=>{e.preventDefault();const r=s.getBoundingClientRect(),f=e.deltaY>0?1.12:1/1.12,mx=vb.x+(e.clientX-r.left)/r.width*vb.w,my=vb.y+(e.clientY-r.top)/r.height*vb.h;
+  vb={x:mx-(mx-vb.x)*f,y:my-(my-vb.y)*f,w:vb.w*f,h:vb.h*f};ap()}})();
+// タイトルのみ表示: エンロール図で、タイトル保有者だけを残し、未達の人は飛ばして直近のタイトル保有者へつなぐ
+let TO=false;const KF=KIDS.enroll;
+const tk=n=>{const o=[];(KF[n]||[]).forEach(c=>{if(ttl(M[c.name])!='未達')o.push(c);else o.push(...tk(c.name))});return o};
+const draw0=draw;draw=function(){if(TO&&mode=='enroll'){const KT={};Object.keys(M).forEach(n=>KT[n]=tk(n));KIDS.enroll=KT}try{draw0()}finally{KIDS.enroll=KF}};
+$('#tonly').onclick=()=>{TO=!TO;$('#tonly').classList.toggle('on',TO);draw()};
+// ---- payments
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(d,n)=>{const r=new Date(d);r.setDate(r.getDate()+n);return r};
+function dueInfo(m){if(!counted(m)||!m.join||m.name==ME)return null;const j=new Date(m.join+'T00:00:00'),k=Math.max(0,Math.floor((today-j)/864e5/30)),prev=addD(j,30*k),next=addD(j,30*(k+1));
+ return{prev,next,key:fmt(prev),days:Math.round((next-today)/864e5),n:k+1}}
+const isPaid=(m,k)=>!!S.paid[m.name+'|'+k];
+const fee=m=>+S.fee[m.plan=='Turbo'?'Turbo':'Elite']||0;
+let PS={k:'days',dir:1};
+const TORD={'チタン':5,'プラチナ':4,'ゴールド':3,'シルバー':2,'未達':1};
+const dl=m=>m.unplaced||(m.join&&counted(m)?fmt(addD(new Date(m.join+'T00:00:00'),30)):'');
+const COLS=[
+ ['name','名前','',r=>r.m.name,r=>`<a href="#" data-n="${esc(r.m.name)}" style="color:var(--ac)">${esc(r.m.name)}</a>`],
+ ['sp','紹介者','',r=>r.m.sponsor||'',r=>esc(r.m.sponsor||'—')],
+ ['grp','紹介枠','',r=>{const g=grpBadge(r.m.name);return g?g.o:9},r=>{const g=grpBadge(r.m.name);return g?`<span class="s" style="background:${g.c};color:#fff;border-radius:3px;padding:0 5px;font-size:11px;font-weight:700">${g.b}</span>`:''}],
+ ['title','タイトル','',r=>TORD[r.m.title||'未達']||1,r=>`<span class="tag" style="color:${tc(r.m)};border-color:${tc(r.m)}">${r.m.title||'未達'}</span>`],
+ ['plan','プラン','',r=>r.m.plan,r=>r.m.plan],
+ ['join','登録日','',r=>r.m.join,r=>r.m.join],
+ ['dl','配置期限','',r=>r.m.unplaced||null,r=>{const d=dl(r.m);if(!d)return'';const md=+d.slice(5,7)+'/'+ +d.slice(8,10);if(!r.m.unplaced)return`<span class="note">${md} 済</span>`;const n=Math.round((new Date(d+'T00:00:00')-today)/864e5);return`<span class="${n<=7?'ng':'wn'}">${md} ${n>=0?'あと'+n+'日':'期限切れ'+(-n)+'日'}</span>`}],
+ ['cyc','今周期の起点','',r=>r.d?r.d.key:'',r=>r.d?r.d.key:''],
+ ['next','次回更新','',r=>r.d?fmt(r.d.next):'',r=>r.d?fmt(r.d.next):''],
+ ['days','残日数','r',r=>r.d?r.d.days:null,r=>r.d?`<span class="${r.d.days<=3?'ng':''}">${r.d.days}</span>`:''],
+ ['n','更新回','r',r=>r.d?r.d.n:null,r=>r.d?(r.d.n==1?'初':r.d.n):''],
+ ['fee','月会費','r',r=>fee(r.m),r=>fee(r.m)?'$'+fee(r.m):'—'],
+ ['paid','支払い済み','',r=>r.d?(r.paid?1:0):null,r=>r.d?`<input type="checkbox" ${r.paid?'checked':''} data-pk="${esc(r.m.name+'|'+r.d.key)}">`:''],
+ ['st','状態','',r=>r.m.status,r=>`<span class="${/Active/.test(r.m.status)?'ok':'ng'}">${esc(r.m.status)}</span>`]];
+function payTable(){const sc=scope(),q=$('#pq').value.toLowerCase(),only=$('#pOnly').checked;
+ let rows=D.members.filter(m=>sc.has(m.name)&&m.name!=ME&&((m.name+' '+(m.sponsor||'')).toLowerCase().includes(q)||khit(m.name,q)||khit(m.sponsor,q))).map(m=>({m,d:dueInfo(m)}));
+ rows.forEach(r=>r.paid=r.d&&isPaid(r.m,r.d.key));
+ if(only)rows=rows.filter(r=>r.d&&!r.paid);
+ const col=COLS.find(c=>c[0]==PS.k),v=r=>col[3](r);
+ rows.sort((a,b)=>{const x=v(a),y=v(b);if(x==null||x==='')return(y==null||y==='')?0:1;if(y==null||y==='')return-1;return(typeof x=='number'?x-y:String(x).localeCompare(String(y)))*PS.dir});
+ const unpaid=rows.filter(r=>r.d&&!r.paid).length;$('#pnote').textContent=`当周期の未チェック ${unpaid} 人 / 全${rows.length}人（更新日＝登録日から30日ごと。見出しをクリックで並べ替え）`;
+ $('#ptb').innerHTML='<tr>'+COLS.map(c=>`<th class="${c[2]}" data-sort="${c[0]}">${c[1]}${PS.k==c[0]?(PS.dir>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+COLS.map(c=>`<td class="${c[2]}">${c[4](r)}</td>`).join('')+'</tr>').join('')}
+const scope=()=>sub($('#root').value,'enroll');
+// ---- calendar
+let cy=today.getFullYear(),cm=today.getMonth();
+// カレンダーの紹介者枠: kyo系列 / M's系列 / それ以外のシャイニング直(S)
+const GRP=(D.groups||[]).slice().sort((a,b)=>b.o-a.o).map(g=>({...g,set:sub(g.n,'enroll')}));  // 先に一致した枠を採用(系列の深い方=oが大きい方を先に判定)
+const grpBadge=n=>GRP.find(g=>g.set.has(n));
+function events(){const sc=scope(),ev={},add=(d,o)=>{(ev[fmt(d)]??=[]).push(o)};
+ D.members.forEach(m=>{if(sc&&!sc.has(m.name)||m.name==ME||!m.join)return;const j=new Date(m.join+'T00:00:00'),G=grpBadge(m.name),o=(k,t,c,w)=>({k,t,n:m.name,c,w,G,j:m.join});
+  add(j,o('r','登録','',0));
+  if(counted(m))for(let k=1;k<=24;k++)add(addD(j,30*k),o('u','更新',k==1?'初':String(k),k));
+  for(let y=1;y<=3;y++)add(new Date(j.getFullYear()+y,j.getMonth(),j.getDate()),o('a','年間更新','',99));
+  if(counted(m)){const placed=!m.unplaced;add(m.unplaced?new Date(m.unplaced+'T00:00:00'):addD(j,30),{...o('p','配置期限',placed?'済':'',1),done:placed})}});return ev}
+function cal(){const ev=events(),first=new Date(cy,cm,1),start=addD(first,-first.getDay()),W=['日','月','火','水','木','金','土'],ord={r:0,u:1,a:1,p:2};
+ $('#cttl').textContent=cy+'年'+(cm+1)+'月';let h=W.map(w=>`<div class="h">${w}</div>`).join(''),total=0;
+ for(let i=0;i<42;i++){const d=addD(start,i);if(i>=35&&d.getMonth()!=cm)break;const o=d.getMonth()!=cm,
+  es=(o?[]:(ev[fmt(d)]||[])).sort((a,b)=>(a.k=='r')-(b.k=='r')||((a.G?a.G.o:9)-(b.G?b.G.o:9))||a.w-b.w||a.j.localeCompare(b.j)||a.n.localeCompare(b.n)||ord[a.k]-ord[b.k]);total+=es.length;
+  h+=`<div class="c ${o?'o':''} ${fmt(d)==fmt(today)?'t':''} ${es.length?'':'e'}"><div class="d">${d.getDate()}<i>${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]})</i></div>`+es.map(e=>`<div class="ev ${e.k} ${e.done?'done':''}" data-n="${esc(e.n)}"><span class="l">${e.t}｜${esc(e.n)}</span>${e.c?`<span class="k">${e.c}</span>`:''}${e.G?`<span class="s" style="background:${e.G.c}">${e.G.b}</span>`:''}</div>`).join('')+'</div>'}
+ $('#cal').innerHTML=h;
+ $('#cnote').innerHTML=`<b>${cy}年${cm+1}月</b>　予定 ${total}件　｜　${GRP.slice().sort((a,b)=>a.o-b.o).map(g=>g.b+'：'+g.d).join('　')}<br>維持費：Elite／Turboのみ30日ごと。Guestは登録日のみ。年間更新：全アカウント、登録日の12か月後から毎年。<br>名前の右は更新回数（初回は「初」、2回目以降は数字）です。更新予定であり、支払済みを示すものではありません。<br>黄色＝配置期限（登録日＋30日）。「済」＝すでに配置済みで終了、無印＝現在未配置。同日の維持費更新は別行で表示します。`}
+// ---- graph（分析）
+let GU='w',GS={k:'s',d:1};
+function gr(){const root=$('#root').value,sc=scope(),all=D.members.filter(m=>sc.has(m.name)),bad=m=>/cancel|suspend/i.test(m.status),
+ ms=all.filter(m=>m.join),t0=new Date(fmt(today)+'T00:00'),
+ st=x=>{x=new Date(x);if(GU=='m')x.setDate(1);if(GU=='w')x.setDate(x.getDate()-(x.getDay()+6)%7);return x},
+ nx=x=>{x=new Date(x);GU=='m'?x.setMonth(x.getMonth()+1):x.setDate(x.getDate()+(GU=='w'?7:1));return x},
+ lab=x=>GU=='m'?(x.getFullYear()%100)+'/'+(x.getMonth()+1):(x.getMonth()+1)+'/'+x.getDate(),
+ LIM={d:60,w:26,m:36}[GU],first=ms.length?new Date(ms.map(m=>m.join).sort()[0]+'T00:00'):t0;
+ const A=(S.attr=S.attr||{}),SX=['男性','女性','法人','不明'],
+ GM=new Set('yasuhiro shizuo katutsuhiro futa hiroyuki katsushi hiromasa mineo hiroshi ryotaro eisuke kenei makoto taku kyohei masahiro yoshitora tomohiro akira eiji tsutomu takeyoshi yoshiteru tomonobu koji yoshiakki ken yosuke kenji yoshiaki shigeki ichiro mitsuhiro tomoya yukio takashi shigewaki mitsuru yoshihito'.split(' ')),
+ GF=new Set('ayumi machiko mari takako akiko yuuko naomi naoko emi atsuko megumi kyoko kaori yuko mai michiko yumi kumiko ayaka'.split(' ')),
+ gen=m=>{const x=(A[m.name]||{}).s||((D.attr||{})[m.name]||{}).s;if(x)return x;if(/\b(co|ltd|llc|lpc|corporation|group)\b/i.test(m.name))return'法人';const t=m.name.toLowerCase().split(' ');return t.some(w=>GM.has(w))?'男性':t.some(w=>GF.has(w))?'女性':'不明'};
+ let rows=[],p=st(first);while(p<=t0){rows.push({s:p,e:nx(p),n:0,E:0,T:0,Gu:0,tot:0,g:{男性:0,女性:0,法人:0,不明:0}});p=nx(p)}
+ ms.forEach(m=>{const j=new Date(m.join+'T00:00'),r=rows.find(r=>j>=r.s&&j<r.e);if(r){r.n++;m.plan=='Turbo'?r.T++:m.plan=='Guest'?r.Gu++:r.E++;r.g[gen(m)]++}});
+ let c=0;rows.forEach(r=>r.tot=(c+=r.n));const all0=rows.length;rows=rows.slice(-LIM);
+ const cur=rows[rows.length-1]||{n:0},prv=rows[rows.length-2]||{n:0},d=cur.n-prv.n,unit={d:'日',w:'週',m:'月'}[GU],avg=all0?(ms.length/all0).toFixed(1):0,
+ pk=rows.reduce((a,r)=>r.n>a.n?r:a,{n:-1,s:t0});
+ $('#gk').innerHTML=[['総メンバー',all.length+'人'],['有効',all.filter(m=>!bad(m)).length+'人'],['今'+unit+'の新規',cur.n+'人'],['1'+unit+'平均',avg+'人'],['最多の'+unit,pk.n<0?'—':lab(pk.s)+'（'+pk.n+'人）']].filter(([a,b])=>!/^0人|（0人）/.test(b)).map(([a,b])=>`<div class="card"><span>${a}</span><b>${b}</b></div>`).join('');
+ $$('#gu button').forEach(b=>b.classList.toggle('on',b.dataset.u==GU));
+ $('#gh1').textContent='メンバー推移（棒=新規・色=男女 / 線=累計）　直近'+rows.length+unit;
+ const W=Math.max(900,rows.length*30+80),H=240,P=36,mx=Math.max(1,...rows.map(r=>r.n)),tot=Math.max(1,c),bw=(W-P-10)/Math.max(1,rows.length),X=i=>P+i*bw+bw/2,col='#8a93a8',step=Math.ceil(rows.length/30);
+ const GC={男性:'#4da3ff',女性:'#ff7eb6',法人:'#b08cff',不明:'#8a93a8'},cy=r=>H-r.tot/tot*(H-20);
+ $('#gc1').innerHTML=rows.length?`<svg viewBox="0 0 ${W} ${H+30}" style="width:100%;min-width:600px;max-height:300px" font-size="10" fill="${col}"><line x1="${P}" x2="${W}" y1="${H}" y2="${H}" stroke="${col}"/>`+rows.map((r,i)=>{let y=H;const u=(Math.min(bw*.7,32)),x=X(i)-u/2;return SX.map(g=>{const h=r.g[g]/mx*(H-20);y-=h;return h?`<rect x="${x}" y="${y}" width="${u}" height="${h}" fill="${GC[g]}"/>`:''}).join('')+(r.n?`<text x="${X(i)}" y="${y-3}" text-anchor="middle">${r.n}</text>`:'')+(i%step==0&&r.n?`<text x="${X(i)}" y="${H+14}" text-anchor="middle">${lab(r.s)}</text>`:'')}).join('')+`<polyline fill="none" stroke="#ffc857" stroke-width="2" points="${rows.map((r,i)=>X(i)+','+cy(r)).join(' ')}"/>`+(rows.length<=40?rows.map((r,i)=>`<circle cx="${X(i)}" cy="${cy(r)}" r="2.5" fill="#ffc857"/>`).join(''):'')+`<text x="${W-4}" y="14" text-anchor="end" fill="#ffc857">累計 ${c}人</text></svg>`:'データなし';
+ const stk=rows.filter(r=>r.n).slice(-12),sm=Math.max(1,...stk.map(r=>r.n));
+ $('#gc4').innerHTML=stk.map(r=>`<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span style="width:50px;flex:none">${lab(r.s)}</span><div style="display:flex;width:${r.n/sm*60}%;min-width:${r.n?2:0}px;height:16px"><i style="flex:${r.E};background:#4da3ff"></i><i style="flex:${r.T};background:#ff9f43"></i><i style="flex:${r.Gu};background:#8bd17c"></i></div><b>${r.n}</b></div>`).join('')+'<p class="note"><span style="color:#4da3ff">■</span> Elite　<span style="color:#ff9f43">■</span> Turbo　<span style="color:#8bd17c">■</span> Guest（新規があった直近'+stk.length+unit+'）</p><p><b>全体の割合</b>　'+[['Elite','#4da3ff',m=>m.plan!='Turbo'&&m.plan!='Guest'],['Turbo','#ff9f43',m=>m.plan=='Turbo'],['Guest','#8bd17c',m=>m.plan=='Guest']].map(([n,c,f])=>{const k=all.filter(f).length;return k&&`<span style="color:${c}">${n} ${k}人 ${(k/(all.length||1)*100).toFixed(1)}%</span>`}).filter(Boolean).join('　')+'</p>';
+ const bars=(o,cl,pc)=>{o=o.filter(x=>x[1]);const m=Math.max(1,...o.map(x=>x[1])),T=o.reduce((a,x)=>a+x[1],0)||1;return o.map(([a,b])=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="width:130px;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(a)}</span>${pc==2?'<small style="width:46px;flex:none;text-align:right;color:#8a93a8">'+(b/T*100).toFixed(1)+'%</small>':''}<div style="background:${cl};height:16px;width:${b/m*(pc==2?48:60)}%;min-width:2px;border-radius:3px"></div><b style="white-space:nowrap">${b}${pc==2?'人':''}${pc==1?'人 <small style="color:#8a93a8">'+(b/T*100).toFixed(1)+'%</small>':''}</b></div>`).join('')};
+ const by=f=>{const o={};all.forEach(m=>{const k=f(m);o[k]=(o[k]||0)+1});return Object.entries(o)};
+ $('#gc2').innerHTML=bars(['チタン','プラチナ','ゴールド','シルバー','未達'].map(t=>[t,all.filter(m=>(m.title||'未達')==t).length]).filter(x=>x[1]),'#ffc857',2);  // 0人のタイトルは出さない
+ const sp={};all.forEach(m=>{if(m.sponsor&&!bad(m))sp[m.sponsor]=(sp[m.sponsor]||0)+1});
+ $('#gc5').innerHTML=bars(Object.entries(sp).sort((a,b)=>b[1]-a[1]).slice(0,10),'#c792ea');
+ $('#gc3').innerHTML=bars(by(m=>m.status||'—'),'#8bd17c')+'<hr>'+(()=>{const cc=(D.cancels||[]).filter(c=>sc.has(c.sponsor)).length,tt=all.length+cc;return cc?`<p style="margin:4px 0">キャンセル <b>${cc}人</b>　キャンセル率 <b>${tt?(cc/tt*100).toFixed(1):0}%</b> <small class="note">（キャンセル÷（現メンバー＋キャンセル））</small></p>`:''})()+'<hr>'+bars([['バイナリ未配置',all.filter(m=>m.unplaced).length],['配置済み',all.filter(m=>!m.unplaced).length]],'#ff6b81');
+ $('#ga1').innerHTML=bars(SX.map(v=>[v,all.filter(m=>gen(m)==v).length]),'#4da3ff',1);
+ 
+ const sel=(n,k,L)=>`<select data-an="${esc(n)}" data-ak="${k}"><option value="">—</option>${L.map(v=>`<option${(A[n]||{})[k]==v?' selected':''}>${v}</option>`).join('')}</select>`;
+ $('#gin').style.display=D.viewer?'none':'';
+ if(!D.viewer&&!document.activeElement?.dataset?.an)$('#gat').innerHTML='<tr><th data-gs="n" style="cursor:pointer">名前'+(GS.k=='n'?GS.d>0?' ▲':' ▼':'')+'</th><th data-gs="s" style="cursor:pointer">性別（自動）'+(GS.k=='s'?GS.d>0?' ▲':' ▼':'')+'</th></tr>'+all.slice().sort((a,b)=>GS.d*(GS.k=='s'?SX.indexOf(gen(a))-SX.indexOf(gen(b)):0)||a.name.localeCompare(b.name)*(GS.k=='n'?GS.d:1)).map(m=>`<tr><td>${esc(m.name)}</td><td>${sel(m.name,'s',SX).replace('<option value="">—</option>','<option value="">'+gen({name:m.name})+'（自動）</option>')}</td></tr>`).join('');
+ $('#gt').innerHTML='<tr><th>'+unit+'</th><th class="r">新規</th><th class="r">Elite</th><th class="r">Turbo</th><th class="r">Guest</th><th class="r">累計</th><th class="r">前'+unit+'差</th></tr>'+rows.slice().reverse().map((r,i,a)=>{const q=a[i+1],dd=q?r.n-q.n:0;return !r.n?'':`<tr><td>${GU=='m'?r.s.getFullYear()+'年'+(r.s.getMonth()+1)+'月':fmt(r.s)+(GU=='w'?' 〜':'')}</td><td class="r">${r.n}</td><td class="r">${r.E||''}</td><td class="r">${r.T||''}</td><td class="r">${r.Gu||''}</td><td class="r">${r.tot}</td><td class="r" style="color:${dd>0?'#8bd17c':dd<0?'#ff6b81':''}">${q?(dd>0?'+':'')+dd:'—'}</td></tr>`}).join('');
+ $('#gn').textContent='「'+root+'」配下の分析。減少（脱退）は日付が記録されないため、現在の停止・解約数のみ反映'}
+$('#gpub').onclick=async()=>{const b=$('#gpub'),m=$('#gpubm');if(!SRV){m.textContent='この開き方では更新できません（http://127.0.0.1:38300/ で開いてください）';return}b.disabled=true;m.textContent='反映中…';
+ try{localStorage.setItem(KEY,JSON.stringify(S));await fetch('/state.json',{method:'POST',body:JSON.stringify(S)});const r=await (await fetch('/api/publish',{method:'POST',body:'{}'})).json();m.textContent=r.ok?`反映しました（${r.n}本・1〜2分で見られます）`:'失敗しました'}catch(e){m.textContent='失敗しました'}b.disabled=false};
+document.addEventListener('change',e=>{const n=e.target.dataset?.an;if(n){(S.attr[n]=S.attr[n]||{})[e.target.dataset.ak]=e.target.value;save();const y=scrollY;gr();scrollTo(0,y)}});
+document.addEventListener('click',e=>{const h=e.target.closest('[data-gs]');if(h){const k=h.dataset.gs;GS=GS.k==k?{k,d:-GS.d}:{k,d:1};gr()}});
+$('#gu').onclick=e=>{const b=e.target.closest('[data-u]');if(b){GU=b.dataset.u;gr()}};
+// ---- commissions
+function com(){const sel=$('#cacc');if(!sel.options.length)sel.innerHTML=[ME,...D.members.map(m=>m.name).filter(n=>n!=ME).sort()].map(n=>`<option>${esc(n)}</option>`).join('');const CA=sel.value||ME,own=CA==ME;sel.onchange=com;
+ const direct=D.members.filter(m=>m.sponsor==CA&&!/cancel/i.test(m.status)),me=M[CA];
+ const ref=direct.reduce((a,m)=>a+(m.plan=='Turbo'?80:40),0),title=me.title||'未達',day=+S.daily[title]||0;
+ const act=S.ledger.reduce((a,l)=>a+l.usd,0),ym=fmt(today).slice(0,7),mon=S.ledger.filter(l=>l.date.startsWith(ym)).reduce((a,l)=>a+l.usd,0);
+ const yen=v=>'¥'+Math.round(v*S.fx).toLocaleString();
+ $('#ckpi').innerHTML=[['自分のタイトル',title],['直紹介',direct.length+'人'],['実績 累計',own?'$'+act.toFixed(2)+' ('+yen(act)+')':'—（記録は自分のみ）'],['実績 今月',own?'$'+mon.toFixed(2):'—'],['見込み 日額',day?'$'+day+'/日（30日 $'+day*30+'）':'設定タブで入力']].map(([a,b])=>`<div class="card"><span>${a}</span><b style="font-size:18px">${b}</b></div>`).join('');
+ $('#est').innerHTML='<tr><th>項目</th><th class="r">人数/日数</th><th class="r">USD</th></tr>'+direct.map(m=>`<tr><td>紹介料 ${esc(m.name)} <span class="note">${m.plan}</span></td><td class="r">1</td><td class="r">${m.plan=='Turbo'?80:40}</td></tr>`).join('')+`<tr><td><b>紹介料 合計（登録時 一回）</b></td><td class="r">${direct.length}</td><td class="r"><b>${ref}</b></td></tr><tr><td>条件維持（${title}）30日分</td><td class="r">30</td><td class="r">${day*30}</td></tr>`;
+ $('#ctb').innerHTML='<tr><th>日付</th><th>種別</th><th class="r">USD</th><th>メモ</th><th></th></tr>'+[...S.ledger].map((l,i)=>[l,i]).sort((a,b)=>b[0].date.localeCompare(a[0].date)).map(([l,i])=>`<tr><td>${l.date}</td><td>${l.type}</td><td class="r">${l.usd.toFixed(2)}</td><td>${esc(l.note)}</td><td><a href="#" data-del="${i}" class="ng">削除</a></td></tr>`).join('')}
+// ---- members detail
+function show(n){const m=M[n],d=dueInfo(m),e=(KIDS.enroll[n]||[]),b=(KIDS.binary[n]||[]);
+ $('#side').innerHTML=`<a href="#" id="x" style="float:right;color:var(--mu)">閉じる ✕</a><h2>${esc(n)}</h2><span class="tag" style="color:${tc(m)};border-color:${tc(m)}">${m.title||'—'}</span>
+ <dl><dt>サイト</dt><dd>${esc(m.site)||'—'}</dd><dt>紹介リンク</dt><dd>${(L=>L?`<span style="word-break:break-all">${esc(L)}</span> <button class="btn" data-copy="${esc(L)}" style="padding:2px 10px;margin-top:4px">コピー</button>`:'—')(refLink(n==ME?(localStorage.getItem(myKey)||m.site||''):m.site))}</dd><dt>プラン</dt><dd>${m.plan||'—'}</dd><dt>登録日</dt><dd>${m.join||'—'}</dd><dt>状態</dt><dd>${esc(m.status)} / ${esc(m.qualified)}</dd>
+ <dt>スポンサー</dt><dd>${esc(m.sponsor||'—')}</dd><dt>バイナリ上</dt><dd>${esc(m.binParent||'—')} ${m.binSide||''}</dd><dt>左/右ポイント</dt><dd>${m.left} / ${m.right}</dd>
+ <dt>公式ランク</dt><dd>${esc(m.rank)} (最高:${esc(m.life)})</dd><dt>直紹介</dt><dd>${e.length}人</dd><dt>配下(エンロール)</dt><dd>${sub(n,'enroll').size-1}人</dd><dt>配下(バイナリ)</dt><dd>${sub(n,'binary').size-1}人</dd>
+ ${d?`<dt>次回請求</dt><dd>${fmt(d.next)}（あと${d.days}日）</dd>`:''}${m.unplaced?`<dt>配置期限</dt><dd class="wn">${m.unplaced}</dd>`:''}</dl>
+ <button class="btn" onclick="$('#root').value='${esc(n).replace(/'/g,"\\'")}';roots();refresh()">ここを起点に表示</button>`;$('#side').classList.add('open');
+ $('#x').onclick=e=>{e.preventDefault();$('#side').classList.remove('open')}}
+// ---- kpi
+function kpi(){const rt=$('#root').value,sc=scope(),act=D.members.filter(m=>sc.has(m.name)&&m.name!=rt&&!/cancel/i.test(m.status)),k=(f)=>act.filter(f).length;
+ $('#kpi').innerHTML=[['総メンバー',act.length+'人'],['直紹介',k(m=>m.sponsor==rt)+'人'],['Turbo',k(m=>m.plan=='Turbo')+'人'],['バイナリ未配置',k(m=>m.unplaced)+'人'],['配置期限<br class="mbr">10日以内',k(m=>m.unplaced&&(new Date(m.unplaced+'T00:00')-new Date().setHours(0,0,0,0))/864e5<=10)+'人'],['維持費未払<br class="mbr">(Unqualified)',k(m=>/^unqualified$/i.test(m.qualified)&&m.plan!='Guest')+'人'],['タイトル人数',k(m=>m.title&&m.title!='未達')+'人',1],...['チタン','プラチナ','ゴールド','シルバー'].map(t=>[t,k(m=>m.title==t)+'人',1])].map(([a0,b,t],_,__,a=a0)=>`<div class="card${t?' t':''}"${a0.startsWith('配置期限')?' data-go="dl" style="cursor:pointer"':''}><span>${a}</span><b${a.startsWith('配置期限')?' style="color:#ffc857"':''}>${b}</b></div>${a0.startsWith('配置期限')?'<div class="kbr"></div>':''}`).join('')}
+// ---- wire
+function roots(){const r=$('#root'),cur=r.value||S.root||ME,ok=n=>(KIDS.enroll[n]||KIDS.binary[n]);
+ const fav=S.fav.filter(n=>M[n]&&ok(n)),rest=D.members.filter(m=>ok(m.name)&&m.name!=ME&&!fav.includes(m.name)).map(m=>m.name).sort();
+ const o=(n,l)=>`<option value="${esc(n)}">${esc(l)}</option>`;
+ r.innerHTML=o(ME,(S.fav.includes(ME)?'★ ':'')+'自分（'+ME+'）')+fav.filter(n=>n!=ME).map(n=>o(n,'★ '+n)).join('')+rest.map(n=>o(n,n)).join('');
+ r.value=M[cur]?cur:ME;$('#star').textContent=S.fav.includes(r.value)?'★':'☆';$('#star').style.color=S.fav.includes(r.value)?'#ffc857':'';
+ $('#favs').innerHTML=fav.map(n=>`<button class="btn ${n==r.value?'on':''}" data-fv="${esc(n)}">★ ${esc(n)}</button>`).join('')}
+roots();
+$('#star').onclick=()=>{const n=$('#root').value,i=S.fav.indexOf(n);i<0?S.fav.push(n):S.fav.splice(i,1);save();roots()};
+document.addEventListener('click',e=>{if(e.target.closest('[data-go=dl]')){PS={k:'dl',dir:1};$('#nav button[data-t=pay]').click();return}const th=e.target.closest('th[data-sort]');if(th){const k=th.dataset.sort;PS=PS.k==k?{k,dir:-PS.dir}:{k,dir:1};payTable();return}const b=e.target.closest('[data-fv]');if(b){$('#root').value=b.dataset.fv;S.root=b.dataset.fv;save();roots();refresh()}});
+$('#root').onchange=()=>{S.root=$('#root').value;save();roots();refresh()};$('#fit').onclick=()=>{FULL=true;draw();FULL=false};
+$('#q').oninput=e=>{hl=e.target.value.toLowerCase();draw()};
+$$('[data-s]').forEach(b=>b.onclick=()=>{mode=b.dataset.s;$$('[data-s]').forEach(x=>x.classList.toggle('on',x==b));draw()});
+$$('#nav button').forEach(b=>b.onclick=()=>{$$('#nav button').forEach(x=>x.classList.toggle('on',x==b));$$('main>section').forEach(s=>s.classList.toggle('hide',s.id!='t-'+b.dataset.t));TAB=b.dataset.t;$('#gbar').classList.toggle('hide',!['map','cal','pay','gr','lnk'].includes(TAB));refresh()});
+$('#cprev').onclick=()=>{cm--;if(cm<0){cm=11;cy--}cal()};$('#cnext').onclick=()=>{cm++;if(cm>11){cm=0;cy++}cal()};$('#ctoday').onclick=()=>{cy=today.getFullYear();cm=today.getMonth();cal()};
+$('#pq').oninput=payTable;$('#pOnly').onchange=payTable;
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-n],.ev[data-n]');if(a){e.preventDefault();show(a.dataset.n)}const x=e.target.closest('[data-del]');if(x){e.preventDefault();S.ledger.splice(+x.dataset.del,1);save();com()}});
+document.addEventListener('change',e=>{const k=e.target.dataset?.pk;if(k){S.paid[k]=e.target.checked;if(!e.target.checked)delete S.paid[k];save();kpi()}});
+$('#cd').value=fmt(today);$('#cadd').onclick=()=>{const v=parseFloat($('#cm').value);if(!(v>0)||!$('#cd').value)return;S.ledger.push({date:$('#cd').value,type:$('#ct').value,usd:v,note:$('#cn').value});$('#cm').value=$('#cn').value='';save();com()};
+$('#feeE').value=S.fee.Elite;$('#feeT').value=S.fee.Turbo;$('#fx').value=S.fx;
+$('#feeE').oninput=e=>{S.fee.Elite=e.target.value;save()};$('#feeT').oninput=e=>{S.fee.Turbo=e.target.value;save()};$('#fx').oninput=e=>{S.fx=+e.target.value||160;save()};
+$('#daily').innerHTML=Object.keys(S.daily).map(t=>`<label>${t} <input type="number" data-dt="${t}" value="${S.daily[t]}" style="width:70px"></label>`).join('');
+$('#daily').oninput=e=>{S.daily[e.target.dataset.dt]=e.target.value;save()};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='mwr-manager-backup.json';a.click()};
+$('#imp').onchange=async e=>{S=JSON.parse(await e.target.files[0].text());save();location.reload()};
+applyTheme();$('#theme').onclick=()=>{S.theme=LIGHT?'dark':'light';save();applyTheme();draw();cal()};
+
+// 紹介リンク: タイトル保有者ごとのグループ(チタン→シルバー順)。各グループ=本人+その配下(別タイトル保有者の配下はそのグループへ)。表示順は紹介ツリー順=親グループの直下に子グループ(同階層はタイトル順→登録日順)、階層ごとに字下げ。リンク形式 https://www.mwrlife.com/<サイト名>/join
+const LGRP=[{k:'o',s:'オオニシ',c:'#6ea8ff'},{k:'S',s:'シャイニング',c:'#e04458'},{k:'kyo',s:'キョウ',c:'#14b8a6'},{k:"M's",s:'エムズ',c:'#d99200'}];
+const myKey='mwr-mysite:'+(D.viewer?location.pathname:'');
+const refLink=s=>s?'https://www.mwrlife.com/'+s+'/join':'';
+const copyTxt=async(t,btn)=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}if(btn){const o=btn.textContent;btn.textContent='コピーしました';btn.classList.add('on');setTimeout(()=>{btn.textContent=o;btn.classList.remove('on')},1200)}};
+function lnk(){const sc=scope(),root=$('#root').value,q=($('#lq').value||'').trim().toLowerCase(),T0=m=>m.title||'未達';let all=[];
+ const site=m=>m.name==ME?(localStorage.getItem(myKey)||m.site||''):m.site;
+ const row=(m,d)=>{const t=T0(m),L=refLink(site(m)),me=m.name==ME,top=t!='未達';if(L)all.push(L);
+  return `<div class="lr${top?' ltop':''}"><span class="ln"><a href="#" data-n="${esc(m.name)}" style="color:${top?TCL[t]:'var(--ac)'}">${esc(m.name)}</a>${top?`<b class="lchip" style="background:${TCD[t]}">${t}</b>`:''}${me?' <span class="note">（自分）</span>':''}</span><span class="lk">${L?esc(L):(me&&!D.viewer?`<input data-my placeholder="自分のサイト名を入力">`:'<span class="note">サイト名なし</span>')}</span><span>${L?`<button class="btn" data-copy="${esc(L)}">コピー</button>`:''}</span></div>`};
+ let r=[...sc].map(n=>M[n]).filter(m=>m&&(!q||(m.name+' '+site(m)).toLowerCase().includes(q)||khit(m.name,q))).sort((a,b)=>a.name.localeCompare(b.name,'en',{sensitivity:'base'}));
+ const h=r.length?'<div class="lf" style="--c:#6f7b99">'+r.map(m=>row(m,0)).join('')+'</div>':'';
+ $('#lnk').innerHTML=h||'<p class="note">該当なし</p>';$('#lnote').textContent=all.length+'件（名前順）';$('#lall').dataset.all=all.join('\n')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){copyTxt(b.dataset.copy,b);return}if(e.target.id=='lall'){copyTxt(e.target.dataset.all||'',e.target)}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-my]')){localStorage.setItem(myKey,e.target.value.trim());lnk()}});
+document.addEventListener('input',e=>{if(e.target.id=='lq')lnk()});
+
+let TAB='map';const refresh=()=>{note();kpi();({map:draw,pay:payTable,gr:gr,com:com,cal:cal,lnk:lnk}[TAB]||(()=>{}))()};
+const note=()=>{const rt=$('#root').value;$('#gnote').textContent='マップ・カレンダー・支払い・未配置は「'+rt+'」配下（'+(sub(rt,'enroll').size-1)+'人）のみ表示'};
+if(!SRV&&!D.viewer)document.querySelector('header').insertAdjacentHTML('afterend','<div style="background:#ff6b81;color:#fff;padding:6px 18px;font-weight:700">⚠ この開き方では保存されません。http://127.0.0.1:38300/ から開いてください</div>');
+if(D.viewer){$$('#nav [data-t=com],#nav [data-t=set],#lk').forEach(b=>{b.style.display='none'});document.querySelector('h1').insertAdjacentHTML('beforeend','<small style="color:#ffc857">閲覧専用：'+esc(ME)+' 以下のみ</small>')}
+async function linksUI(){const j=await (await fetch('/api/links')).json(),el=$('#links');el.classList.remove('hide');
+ el.innerHTML=`<div class="bar"><b>閲覧リンク（3本）</b><button class="btn" id="lkClose">閉じる</button></div><p class="note">どれも同じデータから自動で作られるので、シート更新後に build_data.py を実行すれば両方に反映されます。閲覧専用で、起点より上の人・コミッション・設定は見えません。URLを再発行すると古いURLは使えなくなります。</p><div style="overflow-x:auto"><table><tr><th>用途</th><th>見える範囲</th><th>URL</th><th></th></tr>`+j.map(l=>`<tr><td><b>${esc(l.label)}</b></td><td>${esc(l.root)} 以下</td><td><input readonly value="${l.url}" style="width:430px" onclick="this.select()"></td><td><a href="#" data-lkcp="${l.url}" style="color:var(--ac)">コピー</a>　<a href="#" data-lkre="${esc(l.label)}" class="ng">再発行</a></td></tr>`).join('')+'</table></div>'}
+document.addEventListener('click',async e=>{if(e.target.id=='lk')linksUI();if(e.target.id=='lkClose')$('#links').classList.add('hide');
+ const c=e.target.closest('[data-lkcp]');if(c){e.preventDefault();navigator.clipboard.writeText(c.dataset.lkcp);c.textContent='コピーしました'}
+ const d=e.target.closest('[data-lkre]');if(d){e.preventDefault();if(confirm('「'+d.dataset.lkre+'」のURLを再発行します。古いURLは使えなくなります。よろしいですか？')){await fetch('/api/links/regen',{method:'POST',body:JSON.stringify({label:d.dataset.lkre})});linksUI()}}});
+kpi();note();draw();addEventListener('resize',ap);
+if(SRV)fetch('/state.json').then(r=>r.ok?r.json():null).then(j=>{if(j){S=j;S.fav=S.fav||[];applyTheme();$('#root').value=S.root||ME;$('#feeE').value=S.fee.Elite;$('#feeT').value=S.fee.Turbo;$('#fx').value=S.fx;roots();kpi();draw()}else save()}).catch(()=>{});
+</script>
+<script>
+(async()=>{const msg=t=>{document.body.innerHTML='<p style="padding:30px;font:16px sans-serif">'+t+'</p>'};
+const k=location.hash.slice(1);if(!k)return msg('このページはリンク全体（#から後ろも含む）で開いてください。');
+try{const u8=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+const raw=u8((await (await fetch('data.enc?'+Date.now())).text()).trim());
+const key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',false,['decrypt']);
+const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12));
+(0,eval)(new TextDecoder().decode(pt));
+const s=document.createElement('script');s.textContent=document.getElementById('app').textContent;document.body.appendChild(s)
+}catch(e){msg('開けませんでした。リンクが古い（再発行された）可能性があります。')}})();
+</script></body></html>
